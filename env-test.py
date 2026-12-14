@@ -260,6 +260,35 @@ def report(controller):
             "dirtyable", "canFillWithLiquid", "moveable")})
 
 
+def interactive_movement(controller):
+    """Accept movement commands in the terminal until the user quits."""
+    actions = {
+        "w": "MoveAhead",
+        "s": "MoveBack",
+        "a": "MoveLeft",
+        "d": "MoveRight",
+        "j": "RotateLeft",
+        "l": "RotateRight",
+    }
+    print("\n[controls] W/A/S/D move, J/L turn, Q quit")
+
+    while True:
+        command = input("Move: ").strip().lower()
+        if command in ("q", "quit"):
+            break
+        action = actions.get(command)
+        if action is None:
+            print("[controls] Use W/A/S/D to move, J/L to turn, or Q to quit.")
+            continue
+
+        controller.step(action=action)
+        if ok(controller):
+            print(f"[move] {action}")
+        else:
+            print(f"[move] {action} failed:",
+                  controller.last_event.metadata["errorMessage"])
+
+
 # --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
@@ -284,10 +313,7 @@ def main():
     fallback_random_spawn(controller, failed)   # Phase 3
     settle_physics(controller)
     report(controller)
-
-    # Example: keep the controller alive so you can run tasks / inspect
-    # controller.step(action="MoveAhead")
-    # Image.fromarray(controller.last_event.frame).save("frame.png")
+    interactive_movement(controller)
 
     return controller
 
